@@ -1,0 +1,13 @@
+.{
+    .name = .viem_hex,
+    .version = "0.1.0",
+    .minimum_zig_version = "0.17.1",
+    .fingerprint = 0xbb5680dd44f92a2b,
+    .dependencies = .{
+        .voltaire = .{
+            .url = "https://github.com/evmts/voltaire/archive/40abca269be10b3ff8456984564ec355f9521059.tar.gz",
+            .hash = "voltaire-0.5.0-cewj2SZyCQHWji9vvH9yovuF3yivODUuXir3JpHJxvUg",
+        },
+    },
+    .paths = .{ "build.zig", "build.zig.zon", "src", "examples", "tests", "README.md", "CHANGELOG.md", "LICENSE" },
+}
