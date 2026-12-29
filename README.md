@@ -19,7 +19,7 @@ zig build example
 zig build test --summary all
 ```
 
-Expect this line on standard error and nine passing tests.
+Expect this line on standard error and ten passing tests.
 
 ```text
 quantity=0xa data=0x0a
@@ -100,6 +100,46 @@ Run `zig build run` in `hex_consumer`. Expect `0x00ff` on standard error.
 Change the width from 2 to 1 and rerun to see `0xff`. Restore the
 original width and check for `0x00ff` again.
 
+## Share Voltaire with another converter
+
+Use one dependency instance for both modules. This allows Zig to compile
+Voltaire's Hex source once, including when a converter uses RLP. In the
+same consumer, add this line after the existing import in `build.zig`.
+
+```zig
+exe.root_module.addImport("primitives", dep.module("voltaire_primitives"));
+```
+
+Add this code at the end of `main`, before the closing brace.
+
+```zig
+const primitives = @import("primitives");
+const encoded = try primitives.Rlp.encodeBytes(a, &.{0x80});
+defer a.free(encoded);
+const rendered = try viem.bytesToHex(a, encoded, null);
+defer a.free(rendered);
+std.debug.print("{s}\n", .{rendered});
+```
+
+Run `zig build run`. Expect these two lines on standard error.
+
+```text
+0x00ff
+0x8180
+```
+
+The second module exposes the primitives at the exact upstream revision
+in [the manifest](build.zig.zon). Use its public exports directly.
+Creating a second module from a path inside that package can give a
+single file two owners in Zig.
+
+To upgrade from [7a1fc77](https://github.com/smithersai/viem-hex-zig/commit/7a1fc77181b69a070cc4fb906df93eb7136fdc56),
+save the original sibling consumer and its output. Switch the library
+revision, run the unchanged consumer and compare its output before
+adding the RLP example. No file format or state migration is required.
+Restore the original consumer and the old library together to roll back.
+Run the width example again to confirm the original output.
+
 ## Verify the package
 
 Return to `viem-hex-zig`. Use Node 24.22.2 and npm for the locked
@@ -115,7 +155,7 @@ zig build parity
 git status --short
 ```
 
-Expect nine tests to pass in ReleaseSafe, successful compilation for both
+Expect ten tests to pass in ReleaseSafe, successful compilation for both
 targets, and a clean checkout. [The comparison suite](tests/parity.mjs)
 checks validation, byte order, both padding directions, numeric bounds and
 errors for undersized outputs. It prints the following lines.

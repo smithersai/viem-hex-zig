@@ -1,7 +1,7 @@
 //! Typed viem conversions built on Voltaire. All returned mutable slices
 //! belong to the caller, including an empty result. Sizes count bytes.
 const std = @import("std");
-const hex = @import("voltaire_hex");
+const hex = @import("primitives").Hex;
 const Allocator = std.mem.Allocator;
 
 pub const Direction = enum { left, right };

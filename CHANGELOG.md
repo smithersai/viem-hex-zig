@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Export one Voltaire primitives module for hex and RLP consumers. Keep the existing viem API and upstream revision.
+
 ## 0.1.0
 
 - Added validation, byte decoding, unsigned quantity conversions and

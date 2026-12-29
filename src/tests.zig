@@ -93,3 +93,13 @@ fn exercise(allocator: std.mem.Allocator) !void {
 test "every allocation failure releases intermediate and result buffers" {
     try t.checkAllAllocationFailures(a, exercise, .{});
 }
+
+test "RLP and viem use the same Voltaire source in one consumer" {
+    const primitives = @import("primitives");
+    const payload = try api.hexToBytes(a, "0x80");
+    defer a.free(payload);
+    const encoded = try primitives.Rlp.encodeBytes(a, payload);
+    defer a.free(encoded);
+    try expect("0x8180", api.bytesToHex(a, encoded, null));
+    try t.expect(primitives.Hex.isHex("0x8180"));
+}

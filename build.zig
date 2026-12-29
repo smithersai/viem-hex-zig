@@ -4,14 +4,14 @@ pub fn build(b: *std.Build) void {
     const target = b.standardTargetOptions(.{});
     const optimize = b.standardOptimizeOption(.{});
     const upstream = b.dependency("voltaire", .{});
-    const hex = b.createModule(.{
-        .root_source_file = upstream.path("packages/voltaire-zig/src/primitives/Hex/Hex.zig"),
+    const primitives = b.addModule("voltaire_primitives", .{
+        .root_source_file = upstream.path("packages/voltaire-zig/src/primitives/root.zig"),
         .target = target,
         .optimize = optimize,
     });
     const lib = b.addModule("viem_hex", .{
         .root_source_file = b.path("src/root.zig"),
-        .imports = &.{.{ .name = "voltaire_hex", .module = hex }},
+        .imports = &.{.{ .name = "primitives", .module = primitives }},
         .target = target,
         .optimize = optimize,
     });
